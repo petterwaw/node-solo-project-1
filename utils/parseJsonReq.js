@@ -6,7 +6,7 @@ export async function parseJsonReq(req) {
     }
 
     try {
-        return JSON.parse(body)[0]
+        return JSON.parse(body)
     } catch (err) {
         throw new Error(`Invalid JSON format of req, error: ${err}`)
     }

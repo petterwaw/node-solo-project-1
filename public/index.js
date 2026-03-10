@@ -5,9 +5,12 @@ const amountInput = document.getElementById('investment-amount')
 
 const eventSource = new EventSource('/api/goldPriceStream')
 
+let priceNow
+
 eventSource.onmessage = (event) => {
     const data = JSON.parse(event.data)
     priceDisplay.textContent = data.price
+    priceNow = data.price
 }
 
 eventSource.onerror = (err) => {
@@ -20,15 +23,19 @@ form.addEventListener('submit', async (e) => {
 
 
     try {
-        const amount = amountInput.value
+        const boughtFor = amountInput.value
+        const amountBought = Number.parseFloat(boughtFor/priceNow).toFixed(4)
         const payload = {
-            amount: amount
+            id: crypto.randomUUID(),
+            boughtFor: boughtFor,
+            amountBought: amountBought,
+            timestamp: new Date().toISOString()
         }
-        console.log(amount)
+        console.log(payload)
 
-        fetch('/api/sendTransaction',{
+        const response = await fetch('./api/sendTransaction',{
             method: 'POST',
-            headers: {'Content-Type': 'aplication/json'},
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(payload)
         })
 
